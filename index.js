@@ -56,6 +56,13 @@ app.post("/register", async (req, res) => {
         await addUser(req.body.email, req.body.password)
         res.redirect("/login")
     } catch (e) {
+        if (e.code == 11000) {
+            res.render("register", {
+                title: "Express App",
+                error: "Email is already"
+            })
+            return
+        }
         res.render("register", {
             title: "Express App",
             error: e.message
