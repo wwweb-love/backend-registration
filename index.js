@@ -3,8 +3,8 @@ const chalk = require("chalk")
 const path = require("path")
 const mongoose = require("mongoose")
 const { addNote, getNotes, removeNote } = require("./notes.controller")
-const { addUser } = require("./users.controller")
-
+const { addUser, loginUser } = require("./users.controller")
+const cookieParser = require("cookie-parser")
 const port = 3000
 const app = express()
 
@@ -17,6 +17,7 @@ app.use(express.json())
 app.use(express.urlencoded({
     extended: true
 }))
+app.use(cookieParser())
 
 app.get("/", async (req, res) => {
     res.render("index", {
@@ -29,6 +30,13 @@ app.get("/", async (req, res) => {
 
 app.get("/register", async (req, res) => {
     res.render("register", {
+        title: "Express App",
+        error: undefined
+    })
+})
+
+app.get("/login", async (req, res) => {
+    res.render("login", {
         title: "Express App",
         error: undefined
     })
@@ -70,6 +78,21 @@ app.post("/register", async (req, res) => {
     }
 
 })
+
+app.post("/login", async (req, res) => {
+    try {
+        const token = await loginUser(req.body.email, req.body.password)
+        res.cookie("token", token)
+        res.redirect("/")
+    } catch (e) {
+        res.render("login", {
+            title: "Express App",
+            error: e.message  
+        })
+    }
+})
+
+
 
 mongoose.connect("mongodb://user:mongopass@localhost:27017/").then(async () => {
 
